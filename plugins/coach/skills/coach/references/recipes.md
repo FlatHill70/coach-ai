@@ -151,6 +151,7 @@ Nutrition:
 
 - Use standard food-composition values per 100 g (BEDCA for Spain, USDA elsewhere, or the label if the user gives it). Say whether each weight is **raw or cooked** (meat, rice and pasta are listed raw unless stated).
 - Count **all** the oil, butter and sauce used for cooking: 1 tablespoon of oil ≈ 10 g ≈ 90 kcal; 1 teaspoon ≈ 5 g ≈ 45 kcal.
+- Write every nutrient name in full, in the user's language, in tables and in text: "Proteína", "Hidratos", "Grasa" (Protein, Carbs, Fat), never the letters P / C / F or P / H / G. Only kcal stays abbreviated.
 - Round kcal to the nearest 5 and grams of macros to 1. Totals are the sum of the ingredients; per serving = total ÷ servings. State that the numbers are estimates (±10–15 %).
 - Fibre when it's relevant (legumes, vegetables, wholegrains).
 - Summary against the user's targets (`nutrition targets`): share of daily kcal and protein, and whether the serving reaches `proteinPerMeal_g`. Offer one swap that fixes the biggest gap (e.g. +50 g chicken for +15 g protein).
@@ -179,14 +180,14 @@ Steps
 4. Done when the thickest strip is white inside (74 °C).
 
 Nutrition (whole recipe)
-Ingredient            kcal   P    C    F
-Chicken breast 400 g   440  92    0    6
-Peppers 300 g           80   3   15    1
-Onion 120 g             50   1   11    0
-Olive oil 10 g          90   0    0   10
-Rice raw 160 g         570  11  125    1
-Total                 1230 107  151   18
-Per serving            615  54   76    9
+Ingredient            kcal  Protein  Carbs  Fat
+Chicken breast 400 g   440     92      0     6
+Peppers 300 g           80      3     15     1
+Onion 120 g             50      1     11     0
+Olive oil 10 g          90      0      0    10
+Rice raw 160 g         570     11    125     1
+Total                 1230    107    151    18
+Per serving            615     54     76     9
 
 Summary
 • Per serving: 615 kcal, 54 g protein: about 24 % of your 2,530 kcal and half your daily protein.

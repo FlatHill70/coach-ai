@@ -15,6 +15,16 @@ Goal: a complete `profile.json`, the first goals, a first program and nutrition 
    - Competes (powerlifting, bodybuilding, weightlifting, sport at a high level) → `elite`
    - Cross-check with numbers if they give any (`levels-and-goals.md` › Level markers). Data overrides self-report after 4–6 weeks.
 5. **Main goal**, from: build muscle (`muscle_gain`), lose fat (`fat_loss`), both / body recomposition (`recomp`), get stronger (`strength`), health and fitness (`general_health`), endurance or hybrid (`endurance`), performance in a sport (`performance` + `sport`). Ask for a secondary goal too.
+   - **"Lose weight" is not a goal yet.** When they say lose weight, slim down, cut, "bajar de peso", "adelgazar" or "definir", never assume `fat_loss`: ask one question, in plain words, before saving the goal:
+     ```
+     What are you after?
+     1. Lose weight: see the number on the scale go down
+     2. Lose fat and gain muscle at once: similar weight, firmer body
+     3. Not sure: you recommend
+     ```
+     1 → `fat_loss`. 2 → `recomp`. Say the trade-off in one line each: losing weight is faster on the scale but builds little or no muscle; recomposition barely moves the scale, so progress is judged by waist, strength and photos, and it is slower.
+     3 → recommend from their data and say why: `recomp` for people who never trained or are coming back, and for a healthy BMI with little muscle ("skinny fat"); `fat_loss` when there is a lot to lose (BMI around 27 or more), a deadline, or an experienced lifter who is already lean enough that recomposition is too slow. BMI under 18.5, teen mode or eating-disorder history → neither: follow `safety.md`.
+     The same question applies later, whenever the user changes their goal to losing weight (`levels-and-goals.md` › Fat loss and Recomposition).
 6. **What success looks like** in their words. Turn it into 1–3 specific, dated goals (`goals add`).
 
 ## Round 2 — logistics and preferences

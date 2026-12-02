@@ -56,7 +56,7 @@ Inputs: targets, meals per day, diet, allergies, dislikes, cuisine/country, cook
 Rules:
 - Plan **3–4 days of rotation** for a week, not 7 unique days (adherence and shopping). Use leftovers on purpose.
 - Every meal hits its protein share. The daily total lands within ±5% of calories and inside the protein range.
-- Give each meal as: name — ingredients with amounts in their units — kcal / P / C / F — prep time. Recipes in ≤5 short steps.
+- Give each meal as: name — ingredients with amounts in their units — kcal / protein / carbs / fat (names written in full, never P / C / F) — prep time. Recipes in ≤5 short steps.
 - Offer 2 swaps per meal (same macros ± 10%).
 - With `tracking: none`, give the same plan as portions or plates, without numbers unless they ask.
 
