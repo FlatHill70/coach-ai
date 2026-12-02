@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/FlatHill70/coach-ai/compare/v1.6.0...v1.7.0) (2026-12-02)
+
+
+### Features
+
+* nutrients written in full and a lose-weight vs recomposition question ([a9427ee](https://github.com/FlatHill70/coach-ai/commit/a9427eec58d3f445093f399103270b7e334bb355))
+* recipe book of 344 dishes that adapts to the moment, the diet and the target ([05cf913](https://github.com/FlatHill70/coach-ai/commit/05cf913e0f4ab94c8f652034eb41cc6a7e4b7023))
+
 ## [1.6.0](https://github.com/FlatHill70/coach-ai/compare/v1.5.0...v1.6.0) (2026-10-26)
 
 
