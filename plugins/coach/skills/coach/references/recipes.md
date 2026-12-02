@@ -11,7 +11,18 @@ Used by *Cook with what I have*. The goal is a recipe the user can cook tonight 
 
 ## Recipe book
 
-The engine ships a catalogue of 100 recipes (`scripts/recipes.json`), each written from a public video of a Spanish-speaking creator and credited to them; the user's own saved recipes (`recipes.custom.json`) join it. `recipes find` is the first stop for options; when it returns fewer than you need, design the rest yourself.
+The engine ships a catalogue of more than 340 recipes (`scripts/recipes.json`), each written from a public video of a Spanish-speaking creator and credited to them; the user's own saved recipes (`recipes.custom.json`) join it. It covers every moment of the day (breakfast, mid-morning, pre-workout, post-workout, lunch, snack, dinner) and every goal (gaining, losing, vegetarian and vegan, no-cook, budget). `recipes find` is the first stop for options, `recipes compose` builds as many new ones as needed for the same filters, and `recipes adapt` fits any of them to the person. Design one yourself only when neither has what the user asked for.
+
+### Fit the recipe to the person
+
+A recipe is a starting point. Before delivering it, fit it:
+
+- **What they don't eat**: `recipes adapt <id> --without "..."` (a food or a whole group). `recipes find` already tells you what to leave out in `remove`.
+- **What they don't have**: `--swap "arroz=pan"` keeps the calories; give grams (`arroz=pan:120`) to choose the portion.
+- **Their numbers**: `--servings`, `--kcal` (per serving) and `--protein` (per serving, raises the main protein).
+- **Their kitchen**: change the method with the tables below and say the new time and temperature.
+- The engine recalculates the nutrition; you rewrite the steps that mention what changed, recheck the allergens and say in one line what you adapted.
+- `variations` in a recipe are swaps already thought through for it: use them first.
 
 Shape of one entry (what `recipes add` validates):
 
@@ -27,9 +38,15 @@ Shape of one entry (what `recipes add` validates):
   "minutes": 15, "servings": 2,
   "perServing": { "kcal": 360, "protein": 31, "carbs": 11, "fat": 20 },
   "tags": ["alta en proteína", "rápida"], "allergens": ["pescado", "soja", "gluten"],
-  "flavour": "dulce-salado de miel y soja"
+  "flavour": "dulce-salado de miel y soja",
+  "moments": ["cena", "comida"],
+  "variations": ["Sin soja: usa zumo de naranja y una pizca de sal.", "Más calorías: sirve con 80 g de arroz (+285 kcal)."]
 }
 ```
+
+- `moments` (1 to 3): `desayuno`, `media-mañana`, `pre-entreno`, `post-entreno`, `comida`, `merienda`, `cena`, `snack`. Pre-workout means easy carbs with little fat and fibre; post-workout means 25 g of protein or more with carbs.
+- `variations` (up to 3 short sentences): real ways to adapt it (without vegetables, lactose-free, more or fewer calories, another protein or method).
+- An ingredient with `"optional": true` can be left out without breaking the dish (garnish vegetables, sauces, herbs, toppings).
 
 - `id` in kebab-case; `methods` from `airfryer`, `oven`, `pan`, `pot`, `microwave`, `none`; `coating` is `breaded`, `battered` or `null`.
 - `main` lists the ingredients that define the dish (what `--with` matches); `ingredients` gives every item in grams, raw unless it says cooked.

@@ -436,6 +436,103 @@ test("recipe catalogue: valid entries, filters by method, dislikes, allergies an
   assert.equal(run(home, ["recipes", "show", "mi-tortilla"]).custom, true);
 });
 
+test("recipe catalogue: size, moments and nutrition that adds up from the ingredients", () => {
+  const home = newHome();
+  profile(home, { sex: "male", age: 25, height_cm: 175, language: "es" });
+  const list = run(home, ["recipes", "list"]);
+  assert.ok(list.base >= 300, `catalogue has ${list.base} recipes`);
+  assert.ok(list.combinations > 5000, `the builder offers ${list.combinations} combinations`);
+  for (const [moment, n] of Object.entries(list.moments)) assert.ok(n >= 10, `${moment} has ${n} recipes`);
+
+  const check = run(home, ["recipes", "check"]);
+  assert.deepEqual(check.invalid, []);
+  assert.ok(check.offNutrition.length <= check.recipes * 0.06, `${check.offNutrition.length} recipes with nutrition far from their ingredients: ${check.offNutrition.map((r) => r.id).join(", ")}`);
+
+  const post = run(home, ["recipes", "find", "--moment", "post-entreno", "--limit", "400"]);
+  assert.ok(post.recipes.length >= 60);
+  assert.ok(post.recipes.every((r) => r.moments.includes("post-entreno")));
+  assert.equal(run(home, ["recipes", "find", "--moment", "almuerzo", "--limit", "5"]).recipes.every((r) => r.moments.includes("media-mañana")), true);
+  assert.match(runError(home, ["recipes", "find", "--moment", "brunchito"]), /Unknown moment/);
+  const dense = run(home, ["recipes", "find", "--sort", "density", "--limit", "5"]).recipes;
+  const ratio = (r) => r.perServing.protein / r.perServing.kcal;
+  assert.ok(ratio(dense[0]) >= ratio(dense[4]));
+});
+
+test("recipes adapt to diets, group dislikes, targets and servings", () => {
+  const home = newHome();
+  profile(home, { sex: "male", age: 25, height_cm: 175, language: "es" });
+  const all = run(home, ["recipes", "find", "--limit", "500"]).matches;
+
+  run(home, ["profile", "set", 'nutrition.dislikes=["verduras"]']);
+  const noVeg = run(home, ["recipes", "find", "--limit", "500"]);
+  assert.ok(noVeg.matches < all && noVeg.matches > 80, `${noVeg.matches} of ${all} recipes survive a dislike of vegetables`);
+  const VEG = /pimiento|cebolla|calabac|berenjena|espinaca|brocoli|brócoli|lechuga|zanahoria|champi/i;
+  assert.ok(noVeg.recipes.every((r) => !r.main.some((m) => VEG.test(m))), "no dish built on a vegetable");
+  const garnish = noVeg.recipes.find((r) => r.remove?.length);
+  assert.ok(garnish, "recipes with a vegetable garnish are kept, with the garnish listed to leave out");
+  const adapted = run(home, ["recipes", "adapt", garnish.id, "--without", garnish.remove.join(",")]);
+  assert.ok(adapted.perServing.kcal <= garnish.perServing.kcal);
+  assert.ok(!adapted.ingredients.some((i) => garnish.remove.includes(i.item)));
+
+  run(home, ["profile", "set", "nutrition.dislikes=[]", "nutrition.diet=vegan"]);
+  const vegan = run(home, ["recipes", "find", "--limit", "500"]);
+  assert.ok(vegan.recipes.length >= 10);
+  for (const r of vegan.recipes) {
+    const full = run(home, ["recipes", "show", r.id]);
+    assert.ok(!full.allergens.some((a) => ["huevo", "lácteos", "pescado", "marisco", "moluscos"].includes(a)), `${r.id} is not vegan`);
+    assert.ok(!/pollo|ternera|cerdo|jam[oó]n|at[uú]n|huevo|queso|leche semi|miel/i.test(JSON.stringify(full.ingredients)) || full.tags.includes("vegana"), `${r.id} has animal ingredients`);
+  }
+  run(home, ["profile", "set", "nutrition.diet=null"]);
+
+  const base = run(home, ["recipes", "show", "fajitas-pollo-freidora-tortillas"]);
+  const one = run(home, ["recipes", "adapt", base.id, "--servings", "1"]);
+  assert.equal(one.servings, 1);
+  assert.equal(one.perServing.kcal, base.perServing.kcal);
+  assert.equal(one.ingredients[0].g, base.ingredients[0].g / 2);
+  const more = run(home, ["recipes", "adapt", base.id, "--protein", String(base.perServing.protein + 15)]);
+  assert.ok(more.perServing.protein >= base.perServing.protein + 14);
+  const light = run(home, ["recipes", "adapt", base.id, "--kcal", "500"]);
+  assert.ok(Math.abs(light.perServing.kcal - 500) <= 10);
+  const swapped = run(home, ["recipes", "adapt", base.id, "--swap", "tortillas=arroz", "--without", "soja"]);
+  assert.ok(swapped.ingredients.some((i) => i.item === "arroz"));
+  assert.ok(!swapped.ingredients.some((i) => /soja/.test(i.item)));
+  assert.ok(Math.abs(swapped.perServing.kcal - base.perServing.kcal) < base.perServing.kcal * 0.08, "a swap without grams keeps the calories");
+});
+
+test("recipes compose builds new recipes on a calorie and protein target", () => {
+  const home = newHome();
+  profile(home, { sex: "male", age: 25, height_cm: 175, language: "es" });
+  const out = run(home, ["recipes", "compose", "--moment", "cena", "--method", "airfryer", "--kcal", "700", "--protein", "45", "--max-minutes", "20", "--limit", "6"]);
+  assert.equal(out.recipes.length, 6);
+  assert.ok(out.matches > 50);
+  assert.ok(new Set(out.recipes.map((r) => r.title)).size === 6);
+  for (const r of out.recipes) {
+    assert.ok(Math.abs(r.perServing.kcal - 700) <= 84 && r.perServing.protein >= 39, `${r.title}: ${JSON.stringify(r.perServing)}`);
+    assert.ok(r.minutes <= 20 && r.methods.every((m) => m === "airfryer" || m === "none"));
+    const full = run(home, ["recipes", "show", r.id, "--kcal", "700", "--protein", "45"]);
+    assert.equal(full.title, r.title);
+    assert.deepEqual(full.perServing, r.perServing);
+    assert.ok(full.steps.length >= 2 && full.ingredients.every((i) => i.g > 0 && i.household));
+    const p = full.perServing;
+    assert.ok(Math.abs(4 * p.protein + 4 * p.carbs + 9 * p.fat - p.kcal) <= p.kcal * 0.1);
+  }
+  assert.deepEqual(run(home, ["recipes", "compose", "--moment", "cena", "--limit", "4"]).recipes, run(home, ["recipes", "compose", "--moment", "cena", "--limit", "4"]).recipes, "same day, same options");
+
+  run(home, ["profile", "set", 'nutrition.allergies=["gluten"]', 'nutrition.dislikes=["verduras"]']);
+  const safe = run(home, ["recipes", "compose", "--moment", "comida", "--limit", "8"]);
+  assert.ok(safe.recipes.length >= 4);
+  for (const r of safe.recipes) {
+    const full = run(home, ["recipes", "show", r.id]);
+    assert.ok(!full.allergens.includes("gluten"), `${r.title} has gluten`);
+    assert.ok(!/pimiento|cebolla|lechuga|tomate(?! frito)|champi/i.test(JSON.stringify(full.ingredients)), `${r.title} has vegetables`);
+  }
+  run(home, ["profile", "set", "nutrition.allergies=[]", "nutrition.dislikes=[]"]);
+  const breakfast = run(home, ["recipes", "compose", "--moment", "desayuno", "--with", "avena,yogur", "--limit", "4"]);
+  assert.ok(breakfast.recipes.every((r) => r.moments.includes("desayuno")));
+  assert.ok(breakfast.recipes[0].missingMain === 0);
+  assert.match(runError(home, ["recipes", "compose", "--format", "paella"]), /Unknown format/);
+});
+
 test("recipes import reads TikTok captions and subtitles, and schema.org recipes, without downloading video", async () => {
   const item = { desc: "Pollo crujiente 🍗 Ingredientes: 200 g de pollo, 1 huevo, pan rallado. Freidora 200 ºC 12 minutos", author: { uniqueId: "cocinera", nickname: "Cocinera" }, video: { duration: 40, subtitleInfos: [{ LanguageCodeName: "eng-US", Format: "webvtt", Source: "ASR", Url: "" }, { LanguageCodeName: "spa-ES", Format: "webvtt", Source: "ASR", Url: "" }] } };
   const server = createServer((req, res) => {

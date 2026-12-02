@@ -13,7 +13,7 @@ const USAGE = `coach — data engine for the Coach skill. Every command prints J
   nutrition targets|days|log|tdee
   goals progress|add|update
   exercises list|find|groups|add|remove
-  recipes find|show|import|add|remove|list   recipe catalogue; import reads a TikTok/Instagram/web recipe page (caption + subtitles, no video download)
+  recipes find|compose|adapt|show|check|import|add|remove|list   recipe catalogue by moment, diet and target; compose builds new recipes; adapt removes, swaps and rescales; import reads a TikTok/Instagram/web recipe page (caption + subtitles, no video download)
   update [--force] [--install]            check GitHub for a newer release; --install replaces a manual install with it
 `;
 
